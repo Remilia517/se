@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal AI Agent</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:#202124;background:#f5f6f8}
+body{margin:0}.wrap{max-width:900px;margin:32px auto;padding:0 16px}
+h1{font-size:26px}.hint{color:#5f6368;font-size:14px}
+#chat{background:white;border:1px solid #ddd;border-radius:12px;min-height:420px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.msg{padding:12px 14px;border-radius:12px;max-width:85%;white-space:pre-wrap;line-height:1.6}
+.user{align-self:flex-end;background:#e7f0ff}.assistant{align-self:flex-start;background:#f0f1f3}
+form{display:flex;gap:8px;margin-top:12px}textarea{flex:1;resize:vertical;min-height:58px;padding:12px;border:1px solid #bbb;border-radius:10px;font:inherit}
+button{padding:0 22px;border:0;border-radius:10px;background:#2458c6;color:white;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}#status{font-size:13px;color:#666;margin:8px 2px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Personal AI Agent</h1>
+<p class="hint">Python + OpenAI Responses API｜工具呼叫・長期記憶・任務規劃</p>
+<div id="chat"><div class="msg assistant">你好！我可以對話、計算、規劃任務、搜尋網路，以及讀寫 workspace 中的文字檔。</div></div>
+<div id="status"></div>
+<form id="form"><textarea id="message" placeholder="輸入訊息，Enter 送出、Shift+Enter 換行"></textarea><button id="send">送出</button></form>
+</div>
+<script>
+const form=document.querySelector("#form"), input=document.querySelector("#message"), chat=document.querySelector("#chat"), status=document.querySelector("#status"), send=document.querySelector("#send");
+const sessionId="web-"+(localStorage.getItem("agent-session")||crypto.randomUUID());
+localStorage.setItem("agent-session",sessionId);
+function add(text,role){const el=document.createElement("div");el.className="msg "+role;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();const message=input.value.trim();if(!message)return;
+ add(message,"user");input.value="";send.disabled=true;status.textContent="Agent 正在處理…";
+ try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,session_id:sessionId})});
+ const data=await r.json();if(!r.ok)throw new Error(data.detail||"請求失敗");
+ add(data.answer,"assistant");if(data.tool_calls?.length)status.textContent="本次工具呼叫："+data.tool_calls.map(x=>x.tool).join("、");
+ else status.textContent="完成";
+ }catch(err){add("發生錯誤："+err.message,"assistant");status.textContent="請檢查伺服器設定";}
+ finally{send.disabled=false;input.focus();}
+});
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+</script>
+</body></html>
