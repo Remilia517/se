@@ -1,0 +1,30 @@
+{
+  "name": "studyflow-utils-kinmen",
+  "version": "1.0.0",
+  "description": "Reusable JavaScript utilities extracted and extended from the StudyFlow Cloudflare task app.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "keywords": [
+    "studyflow",
+    "task-management",
+    "utilities",
+    "csv",
+    "cloudflare"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
